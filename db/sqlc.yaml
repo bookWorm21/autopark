@@ -1,0 +1,97 @@
+version: "2"
+cloud:
+    organization: ""
+    project: ""
+    hostname: ""
+servers: []
+sql:
+    - engine: "postgresql"
+        # Путь к директории с SQL-запросами
+      queries: "./queries/vehicle"
+        # Путь к файлам миграций/схемы БД
+      schema: "./migrations"
+      gen:
+          go:
+              # Название пакета сгенерированного кода
+              package: "vehicle_queries"
+              # Выходная директория для сгенерированного кода
+              out: "../internal/gen/queries/vehicle"
+              "sql_package": "pgx/v5"
+              overrides:
+                - db_type: "pg_catalog.json"
+                  go_type:
+                    import: "encoding/json"
+                    type: "RawMessage"
+                - db_type: "pg_catalog.jsonb"
+                  go_type:
+                    import: "encoding/json"
+                    type: "RawMessage"
+    - engine: "postgresql"
+      # Путь к директории с SQL-запросами
+      queries: "./queries/driver"
+      # Путь к файлам миграций/схемы БД
+      schema: "./migrations"
+      gen:
+        go:
+          # Название пакета сгенерированного кода
+          package: "driver_queries"
+          # Выходная директория для сгенерированного кода
+          out: "../internal/gen/queries/driver"
+          "sql_package": "pgx/v5"
+          overrides:
+            - db_type: "pg_catalog.json"
+              go_type:
+                import: "encoding/json"
+                type: "RawMessage"
+            - db_type: "pg_catalog.jsonb"
+              go_type:
+                import: "encoding/json"
+                type: "RawMessage"
+    - engine: "postgresql"
+      # Путь к директории с SQL-запросами
+      queries: "./queries/enterprise"
+      # Путь к файлам миграций/схемы БД
+      schema: "./migrations"
+      gen:
+        go:
+          # Название пакета сгенерированного кода
+          package: "enterprise_queries"
+          # Выходная директория для сгенерированного кода
+          out: "../internal/gen/queries/enterprise"
+          "sql_package": "pgx/v5"
+          overrides:
+            - db_type: "pg_catalog.json"
+              go_type:
+                import: "encoding/json"
+                type: "RawMessage"
+            - db_type: "pg_catalog.jsonb"
+              go_type:
+                import: "encoding/json"
+                type: "RawMessage"
+
+    - engine: "postgresql"
+      # Путь к директории с SQL-запросами
+      queries: "./queries/auth"
+      # Путь к файлам миграций/схемы БД
+      schema: "./migrations"
+      gen:
+        go:
+          # Название пакета сгенерированного кода
+          package: "auth_queries"
+          # Выходная директория для сгенерированного кода
+          out: "../internal/gen/queries/auth"
+          "sql_package": "pgx/v5"
+          overrides:
+            - db_type: "pg_catalog.json"
+              go_type:
+                import: "encoding/json"
+                type: "RawMessage"
+            - db_type: "pg_catalog.jsonb"
+              go_type:
+                import: "encoding/json"
+                type: "RawMessage"
+overrides:
+    go: null
+plugins: []
+rules: []
+options: {}

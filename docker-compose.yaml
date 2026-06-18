@@ -1,0 +1,95 @@
+services:
+  keycloak_db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=${KC_DB_PASS}
+      - POSTGRES_USER=${KC_DB_USER}
+      - POSTGRES_DB=keycloak
+    volumes:
+      - kc_db_data:/var/lib/postgresql/data
+    networks:
+      - local-net
+    restart: on-failure
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3
+    command: start-dev
+    ports:
+      - "8080:8080"
+    environment:
+      - KC_BOOTSTRAP_ADMIN_USERNAME=${KC_BOOTSTRAP_ADMIN_USERNAME}
+      - KC_BOOTSTRAP_ADMIN_PASSWORD=${KC_BOOTSTRAP_ADMIN_PASSWORD}
+      - KC_DB=postgres
+      - KC_DB_URL_HOST=keycloak_db
+      - KC_DB_URL_PORT=5432
+      - KC_DB_URL_DATABASE=keycloak
+      - KC_DB_USERNAME=${KC_DB_USER}
+      - KC_DB_PASSWORD=${KC_DB_PASS}
+    depends_on:
+      - keycloak_db
+    networks:
+      - local-net
+    restart: on-failure
+
+  cars_db:
+    image: postgres:16
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASS}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_DB=${POSTGRES_NAME}
+    networks:
+      - local-net
+    ports:
+      - "5432:5432"
+    volumes:
+      - pg_data_cars:/var/lib/postgresql/data
+    restart: on-failure
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL:-admin@example.com}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD:-admin}
+      - PGADMIN_CONFIG_SERVER_MODE=False
+      - PGADMIN_CONFIG_MASTER_PASSWORD_REQUIRED=False
+    ports:
+      - "5050:80"
+    networks:
+      - local-net
+    volumes:
+      - ./pg_admin_data:/var/lib/pgadmin
+    depends_on:
+      - cars_db
+    restart: on-failure
+
+#  svc-orders:
+#    build:
+#      context: ../.. # Путь к корню монорепо
+#      dockerfile: services/svc-orders/Dockerfile
+#    container_name: local_svc_orders
+#    environment:
+#      - CONFIG_PATH=config/local.yaml
+#      # Переопределяем хосты на имена сервисов в сети Docker
+#      - PG_HOST=postgres
+#      - PG_PORT=5432
+#      - VALKEY_HOST=valkey
+#      - VALKEY_PORT=6379
+#      - KAFKA_BROKERS=kafka:9094 # Используем DOCKER listener
+#    ports:
+#      - "8081:8080" # Внутренний порт сервиса (Envoy ходит сюда)
+#    networks:
+#      - local_net
+#    depends_on:
+#      postgres:
+#        condition: service_healthy
+#      valkey:
+#        condition: service_healthy
+#    profiles:
+#      - app # Этот сервис запустится ТОЛЬКО если указать --profile app
+
+networks:
+  local-net:
+    driver: bridge
+
+volumes:
+  pg_data_cars:
+  kc_db_data:

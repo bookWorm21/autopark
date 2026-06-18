@@ -1,0 +1,21 @@
+app_port: 3000
+env: "dev"
+log:
+  level: "info"
+db:
+  host: localhost
+  port: 5432
+  name: cars_db
+  user: user
+  ssl_mode: disable
+
+  max_conns: 10
+  min_conns: 1
+  max_conn_idle_time: 15m
+  max_conn_lifetime: 1h
+  health_check_time: 1m
+auth:
+  host: localhost
+  port: 8080
+  realm: "autopark_realm"
+  client_id: "autopark_api"
