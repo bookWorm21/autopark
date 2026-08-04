@@ -27,4 +27,4 @@ go.work
 ./config/local.env
 
 #Local env data
-/pg_admin_data
+/pg_admin_data/

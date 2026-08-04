@@ -47,7 +47,7 @@ func main() {
 
 	pgPool, err := postgres.NewPool(ctx, cfg.DB)
 	if err != nil {
-		l.Fatal(ctx, "failed to connect to database")
+		l.Fatal(ctx, "failed to connect to database", logger.Error(err))
 	}
 
 	vehicleQueries := vehicle_queries.New(pgPool)
