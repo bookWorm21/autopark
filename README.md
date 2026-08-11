@@ -12,26 +12,15 @@ TOKEN=$(curl -s -X POST "http://localhost:8080/realms/autopark_realm/protocol/op
 -d "password=password" | jq -r '.access_token')
 ```
 
-###### Предприятия
+##### Предприятия
+
+###### Предприятия: получение списка
 ```bash
 curl -s -X GET "http://localhost:3000/enterprises" \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
-###### Водители
-```bash
- curl -s -X GET "http://localhost:3000/drivers" \    
-  -H "Authorization: Bearer $TOKEN" | jq
-```
-
-###### Автомобили
-```bash
-curl -s -X GET "http://localhost:3000/vehicles" \
-  -H "Authorization: Bearer $TOKEN" | jq
-```
-
-
-##### Предприятия: создание
+###### Предприятия: создание
 
 ```bash
 curl -s -X POST "http://localhost:3000/enterprises" \
@@ -44,14 +33,14 @@ curl -s -X POST "http://localhost:3000/enterprises" \
   }' | jq
 ```
 
-##### Предприятия: получение по ID
+###### Предприятия: получение по ID
 
 ```bash
 curl -s -X GET "http://localhost:3000/enterprises/1" \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
-##### Предприятия: обновление
+###### Предприятия: обновление
 
 ```bash
 curl -s -X PUT "http://localhost:3000/enterprises/1" \
@@ -64,14 +53,49 @@ curl -s -X PUT "http://localhost:3000/enterprises/1" \
   }' | jq
 ```
 
-##### Предприятия: удаление
+###### Предприятия: удаление
 
 ```bash
 curl -s -X DELETE "http://localhost:3000/enterprises/3" \
   -H "Authorization: Bearer $TOKEN" -w "\nHTTP Status: %{http_code}\n"
 ```
 
-##### Автомобили: создание
+###### Предприятия: пагинация с курсором
+
+Первая страница (limit=10 по умолчанию, можно указать явно):
+
+```bash
+curl -s -X GET "http://localhost:3000/enterprises?limit=10" \
+  -H "Authorization: Bearer $TOKEN" | jq
+```
+
+В ответе придут предприятия и `next_cursor` — base64 от `{"last_seen_id":<id>,"limit":10}`. Для получения следующей страницы передайте `next_cursor` в параметр `cursor`:
+
+```bash
+NEXT_CURSOR=$(curl -s -X GET "http://localhost:3000/enterprises?limit=10" \
+  -H "Authorization: Bearer $TOKEN" | jq -r '.next_cursor')
+
+curl -s -X GET "http://localhost:3000/enterprises?cursor=$NEXT_CURSOR" \
+  -H "Authorization: Bearer $TOKEN" | jq
+```
+
+##### Водители
+
+###### Водители: получение списка
+```bash
+curl -s -X GET "http://localhost:3000/drivers" \
+  -H "Authorization: Bearer $TOKEN" | jq
+```
+
+##### Автомобили
+
+###### Автомобили: получение списка
+```bash
+curl -s -X GET "http://localhost:3000/vehicles" \
+  -H "Authorization: Bearer $TOKEN" | jq
+```
+
+###### Автомобили: создание
 
 ```bash
 curl -s -X POST "http://localhost:3000/vehicles" \
@@ -89,14 +113,14 @@ curl -s -X POST "http://localhost:3000/vehicles" \
   }' | jq
 ```
 
-##### Автомобили: получение по ID
+###### Автомобили: получение по ID
 
 ```bash
 curl -s -X GET "http://localhost:3000/vehicles/1" \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
-##### Автомобили: обновление
+###### Автомобили: обновление
 
 ```bash
 curl -s -X PUT "http://localhost:3000/vehicles/1" \
@@ -108,34 +132,62 @@ curl -s -X PUT "http://localhost:3000/vehicles/1" \
   }' | jq
 ```
 
-##### Автомобили: удаление
+###### Автомобили: удаление
 
 ```bash
 curl -s -X DELETE "http://localhost:3000/vehicles/4" \
   -H "Authorization: Bearer $TOKEN" -w "\nHTTP Status: %{http_code}\n"
 ```
 
-##### Модели автомобилей
+###### Автомобили: пагинация с курсором
+
+Первая страница (limit=10 по умолчанию, можно указать явно):
+
+```bash
+curl -s -X GET "http://localhost:3000/vehicles?limit=10" \
+  -H "Authorization: Bearer $TOKEN" | jq
+```
+
+В ответе придут автомобили и `next_cursor` — base64 от `{"last_seen_id":<id>,"limit":10}`. Для получения следующей страницы передайте `next_cursor` в параметр `cursor`:
+
+```bash
+NEXT_CURSOR=$(curl -s -X GET "http://localhost:3000/vehicles?limit=10" \
+  -H "Authorization: Bearer $TOKEN" | jq -r '.next_cursor')
+
+curl -s -X GET "http://localhost:3000/vehicles?cursor=$NEXT_CURSOR" \
+  -H "Authorization: Bearer $TOKEN" | jq
+```
+
+#### Модели автомобилей
 
 ```bash
 curl -s -X GET "http://localhost:3000/vehicles_models" \
   -H "Authorization: Bearer $TOKEN" | jq
 ```
 
-##### Генератор тестовых данных
+#### Генератор тестовых данных
 
 ```bash
 # Генерация предприятия с 100 машинами (каждая 10-я — с водителем)
 go run ./cmd/enterprise-generator/ -vehicles 100
+
+# Добавление 50 машин к уже существующему предприятию с ID=5
+go run ./cmd/enterprise-generator/ -vehicles 50 -enterprise-id 5
 
 # Можно указать путь к конфигу
 go run ./cmd/enterprise-generator/ -vehicles 50 -config config/local.yaml
 ```
 
 Скрипт **enterprise-generator** создаёт:
-- одно случайное предприятие с уникальным названием;
+- одно случайное предприятие с уникальным названием (если не указан `-enterprise-id`);
 - заданное количество машин со случайными характеристиками (модель, пробег, цена, страна, госномер);
 - примерно для каждой 10-й машины — водителя и привязку к ней (таблица `DriverVehicles`).
+
+**Параметры:**
+- `-vehicles` — количество создаваемых машин (по умолчанию 100);
+- `-enterprise-id` — ID существующего предприятия, к которому добавлять машины (если не указан, создаётся новое предприятие);
+- `-manager-id` — ID менеджера, которому принадлежат создаваемые сущности (по умолчанию 1);
+- `-config` — путь к файлу конфигурации.
 
 ##### Управление инфраструктурой
 

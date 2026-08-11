@@ -68,8 +68,8 @@ func (h *Handlers) GetByID() func(http.ResponseWriter, *http.Request) {
 	}
 }
 
-// All -
-func (h *Handlers) All() func(http.ResponseWriter, *http.Request) {
+// GetManagerDrivers -
+func (h *Handlers) GetManagerDrivers() func(http.ResponseWriter, *http.Request) {
 	return func(w http.ResponseWriter, r *http.Request) {
 		ctx := r.Context()
 		userID := auth.FromContext(ctx).UserID()

@@ -198,6 +198,45 @@ func (c *MockQueriesGetEnterprisesRawCall) DoAndReturn(f func(context.Context, p
 	return c
 }
 
+// GetEnterprisesRawCursor mocks base method.
+func (m *MockQueries) GetEnterprisesRawCursor(ctx context.Context, arg enterprise_queries.GetEnterprisesRawCursorParams) ([][]byte, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetEnterprisesRawCursor", ctx, arg)
+	ret0, _ := ret[0].([][]byte)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetEnterprisesRawCursor indicates an expected call of GetEnterprisesRawCursor.
+func (mr *MockQueriesMockRecorder) GetEnterprisesRawCursor(ctx, arg any) *MockQueriesGetEnterprisesRawCursorCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetEnterprisesRawCursor", reflect.TypeOf((*MockQueries)(nil).GetEnterprisesRawCursor), ctx, arg)
+	return &MockQueriesGetEnterprisesRawCursorCall{Call: call}
+}
+
+// MockQueriesGetEnterprisesRawCursorCall wrap *gomock.Call
+type MockQueriesGetEnterprisesRawCursorCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockQueriesGetEnterprisesRawCursorCall) Return(arg0 [][]byte, arg1 error) *MockQueriesGetEnterprisesRawCursorCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockQueriesGetEnterprisesRawCursorCall) Do(f func(context.Context, enterprise_queries.GetEnterprisesRawCursorParams) ([][]byte, error)) *MockQueriesGetEnterprisesRawCursorCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockQueriesGetEnterprisesRawCursorCall) DoAndReturn(f func(context.Context, enterprise_queries.GetEnterprisesRawCursorParams) ([][]byte, error)) *MockQueriesGetEnterprisesRawCursorCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // UpdateEnterprise mocks base method.
 func (m *MockQueries) UpdateEnterprise(ctx context.Context, arg enterprise_queries.UpdateEnterpriseParams) (int64, error) {
 	m.ctrl.T.Helper()

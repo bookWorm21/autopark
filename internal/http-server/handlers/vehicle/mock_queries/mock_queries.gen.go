@@ -198,6 +198,45 @@ func (c *MockQueriesGetVehiclesModelsRawCall) DoAndReturn(f func(context.Context
 	return c
 }
 
+// GetVehiclesRawCursor mocks base method.
+func (m *MockQueries) GetVehiclesRawCursor(ctx context.Context, arg vehicle_queries.GetVehiclesRawCursorParams) ([][]byte, error) {
+	m.ctrl.T.Helper()
+	ret := m.ctrl.Call(m, "GetVehiclesRawCursor", ctx, arg)
+	ret0, _ := ret[0].([][]byte)
+	ret1, _ := ret[1].(error)
+	return ret0, ret1
+}
+
+// GetVehiclesRawCursor indicates an expected call of GetVehiclesRawCursor.
+func (mr *MockQueriesMockRecorder) GetVehiclesRawCursor(ctx, arg any) *MockQueriesGetVehiclesRawCursorCall {
+	mr.mock.ctrl.T.Helper()
+	call := mr.mock.ctrl.RecordCallWithMethodType(mr.mock, "GetVehiclesRawCursor", reflect.TypeOf((*MockQueries)(nil).GetVehiclesRawCursor), ctx, arg)
+	return &MockQueriesGetVehiclesRawCursorCall{Call: call}
+}
+
+// MockQueriesGetVehiclesRawCursorCall wrap *gomock.Call
+type MockQueriesGetVehiclesRawCursorCall struct {
+	*gomock.Call
+}
+
+// Return rewrite *gomock.Call.Return
+func (c *MockQueriesGetVehiclesRawCursorCall) Return(arg0 [][]byte, arg1 error) *MockQueriesGetVehiclesRawCursorCall {
+	c.Call = c.Call.Return(arg0, arg1)
+	return c
+}
+
+// Do rewrite *gomock.Call.Do
+func (c *MockQueriesGetVehiclesRawCursorCall) Do(f func(context.Context, vehicle_queries.GetVehiclesRawCursorParams) ([][]byte, error)) *MockQueriesGetVehiclesRawCursorCall {
+	c.Call = c.Call.Do(f)
+	return c
+}
+
+// DoAndReturn rewrite *gomock.Call.DoAndReturn
+func (c *MockQueriesGetVehiclesRawCursorCall) DoAndReturn(f func(context.Context, vehicle_queries.GetVehiclesRawCursorParams) ([][]byte, error)) *MockQueriesGetVehiclesRawCursorCall {
+	c.Call = c.Call.DoAndReturn(f)
+	return c
+}
+
 // DeleteVehicle mocks base method.
 func (m *MockQueries) DeleteVehicle(ctx context.Context, arg vehicle_queries.DeleteVehicleParams) (int64, error) {
 	m.ctrl.T.Helper()

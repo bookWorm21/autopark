@@ -70,3 +70,53 @@ func (q *Queries) GetVehiclesRaw(ctx context.Context, requestedManagerID pgtype.
 	err := row.Scan(&vehicles)
 	return vehicles, err
 }
+
+const getVehiclesRawCursor = `-- name: GetVehiclesRawCursor :many
+SELECT JSON_AGG(
+               JSON_BUILD_OBJECT(
+                       'vehicle_id', v.vehicle_id,
+                       'enterprise_id', v.enterprise_id,
+                       'vehicle_number', v.vehicle_number,
+                       'model_id', v.model_id,
+                       'manufacture_year', v.manufacture_year,
+                       'country_of_origin', v.country_of_origin,
+                       'mileage', v.mileage,
+                       'price_amount', v.price_amount,
+                       'price_currency', v.price_currency
+               )
+       ) AS vehicles
+FROM vehicles AS v
+         LEFT JOIN managerenterprises as m_ent
+                   ON v.enterprise_id = m_ent.enterprise_id
+WHERE m_ent.manager_id = $1
+  AND v.vehicle_id > $2::bigint
+GROUP BY v.vehicle_id
+ORDER BY v.vehicle_id
+LIMIT $3::int
+`
+
+type GetVehiclesRawCursorParams struct {
+	RequestedManagerID pgtype.Int8
+	CursorLastSeenID   int64
+	CursorLimit        int32
+}
+
+func (q *Queries) GetVehiclesRawCursor(ctx context.Context, arg GetVehiclesRawCursorParams) ([][]byte, error) {
+	rows, err := q.db.Query(ctx, getVehiclesRawCursor, arg.RequestedManagerID, arg.CursorLastSeenID, arg.CursorLimit)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var items [][]byte
+	for rows.Next() {
+		var vehicles []byte
+		if err := rows.Scan(&vehicles); err != nil {
+			return nil, err
+		}
+		items = append(items, vehicles)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return items, nil
+}

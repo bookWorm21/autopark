@@ -76,7 +76,7 @@ func main() {
 		With(render.SetContentType(render.ContentTypeJSON)).
 		With(authService.Middleware())
 
-	r.Get("/vehicles", vehicleHandlers.All())
+	r.Get("/vehicles", vehicleHandlers.GetManagerVehicles())
 
 	r.Get("/vehicles/{id}", vehicleHandlers.GetByID())
 
@@ -90,13 +90,13 @@ func main() {
 
 	r.Get("/drivers/{id}", driverHandlers.GetByID())
 
-	r.Get("/drivers", driverHandlers.All())
+	r.Get("/drivers", driverHandlers.GetManagerDrivers())
 
 	r.Get("/enterprises/{id}", enterpriseHandlers.GetByID())
 
 	r.Delete("/enterprises/{id}", enterpriseHandlers.DeleteByID())
 
-	r.Get("/enterprises", enterpriseHandlers.All())
+	r.Get("/enterprises", enterpriseHandlers.GetManagerEnterprises())
 
 	r.Post("/enterprises", enterpriseHandlers.Create())
 

@@ -123,29 +123,3 @@ func (h *Handlers) DeleteByID() func(http.ResponseWriter, *http.Request) {
 		w.WriteHeader(http.StatusNoContent)
 	}
 }
-
-// All -
-func (h *Handlers) All() func(http.ResponseWriter, *http.Request) {
-	return func(w http.ResponseWriter, r *http.Request) {
-		ctx := r.Context()
-		userID := auth.FromContext(ctx).UserID()
-
-		var pgUserID pgtype.Int8
-		err := pgUserID.Scan(userID)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-
-		enterprises, err := h.enterpriseQueries.GetEnterprisesRaw(ctx, pgUserID)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-		_, err = w.Write(enterprises)
-		if err != nil {
-			http.Error(w, err.Error(), http.StatusInternalServerError)
-			return
-		}
-	}
-}

@@ -18,8 +18,6 @@ import (
 )
 
 const (
-	managerIDValue = 1
-
 	manufactureYearMin = 2015
 	manufactureYearMax = 2024
 
@@ -111,6 +109,8 @@ func main() {
 	ctx := context.Background()
 
 	vehicleCount := flag.Int("vehicles", 100, "количество создаваемых машин")
+	enterpriseID := flag.Int64("enterprise-id", 0, "ID существующего предприятия (если не указан, создаётся новое)")
+	managerIDValue := flag.Int64("manager-id", 1, "ID менеджера")
 	configPath := flag.String("config", config.DefaultConfigPath, "путь к файлу конфигурации")
 	flag.Parse()
 
@@ -136,37 +136,46 @@ func main() {
 	driverQ := driver_queries.New(pgPool)
 	enterpriseQ := enterprise_queries.New(pgPool)
 
-	managerID := pgtype.Int8{Int64: managerIDValue, Valid: true}
+	managerID := pgtype.Int8{Int64: *managerIDValue, Valid: true}
 
-	rng := rand.New(rand.NewSource(time.Now().UnixNano()))
-	idx := rng.Intn(len(enterpriseNames))
+	var entID int64
 
-	enterpriseID, err := enterpriseQ.CreateEnterprise(ctx, enterprise_queries.CreateEnterpriseParams{
-		RequestedManagerID: managerID,
-		EnterpriseName:     enterpriseNames[idx],
-		EnterpriseEmail:    enterpriseEmails[idx],
-		EnterpriseWebsite:  enterpriseWebsites[idx],
-	})
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "create enterprise: %v\n", err)
-		os.Exit(1)
+	if *enterpriseID > 0 {
+		// Используем существующее предприятие
+		entID = *enterpriseID
+		fmt.Printf("Используется существующее предприятие (ID=%d)\n", entID)
+	} else {
+		// Создаём новое предприятие
+		rng := rand.New(rand.NewSource(time.Now().UnixNano()))
+		idx := rng.Intn(len(enterpriseNames))
+
+		enterpriseIDResult, err := enterpriseQ.CreateEnterprise(ctx, enterprise_queries.CreateEnterpriseParams{
+			RequestedManagerID: managerID,
+			EnterpriseName:     enterpriseNames[idx],
+			EnterpriseEmail:    enterpriseEmails[idx],
+			EnterpriseWebsite:  enterpriseWebsites[idx],
+		})
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "create enterprise: %v\n", err)
+			os.Exit(1)
+		}
+
+		entID = enterpriseIDResult.Int64
+		fmt.Printf("Создано предприятие «%s» (ID=%d)\n", enterpriseNames[idx], entID)
 	}
-
-	entID := enterpriseID.Int64
-	fmt.Printf("Создано предприятие «%s» (ID=%d)\n", enterpriseNames[idx], entID)
 
 	pool := newVehicleNumberPool()
 
 	for i := 0; i < *vehicleCount; i++ {
-		modelID := models[rng.Intn(len(models))]
-		manufactureYear := int16(manufactureYearMin + rng.Intn(manufactureYearMax-manufactureYearMin+1))
-		mileage := int32(rng.Intn(mileageMax))
-		priceAmount := int64(priceAmountMin + rng.Intn(priceAmountMax-priceAmountMin+1))
+		modelID := models[rand.Intn(len(models))]
+		manufactureYear := int16(manufactureYearMin + rand.Intn(manufactureYearMax-manufactureYearMin+1))
+		mileage := int32(rand.Intn(mileageMax))
+		priceAmount := int64(priceAmountMin + rand.Intn(priceAmountMax-priceAmountMin+1))
 
 		var vehicleID int64
 		vehicleID, err = vehicleQ.CreateVehicle(ctx, vehicle_queries.CreateVehicleParams{
 			VehicleNumber:      pool.next(),
-			CountryOfOrigin:    countries[rng.Intn(len(countries))],
+			CountryOfOrigin:    countries[rand.Intn(len(countries))],
 			Mileage:            mileage,
 			ManufactureYear:    manufactureYear,
 			PriceAmount:        priceAmount,
@@ -182,13 +191,13 @@ func main() {
 		fmt.Printf("  [+] Машина #%d (ID=%d) создана\n", i+1, vehicleID)
 
 		if i%driverEveryNth == driverEveryNth-1 {
-			yearOfBirth := int16(driverYearOfBirthMin + rng.Intn(driverYearOfBirthMax-driverYearOfBirthMin+1))
-			salary := int64(salaryMin + rng.Intn(salaryMax-salaryMin+1))
+			yearOfBirth := int16(driverYearOfBirthMin + rand.Intn(driverYearOfBirthMax-driverYearOfBirthMin+1))
+			salary := int64(salaryMin + rand.Intn(salaryMax-salaryMin+1))
 
 			var driverID int64
 			driverID, err = driverQ.CreateDriver(ctx, driver_queries.CreateDriverParams{
-				Surname:        surnames[rng.Intn(len(surnames))],
-				FirstName:      firstNames[rng.Intn(len(firstNames))],
+				Surname:        surnames[rand.Intn(len(surnames))],
+				FirstName:      firstNames[rand.Intn(len(firstNames))],
 				YearOfBirth:    yearOfBirth,
 				Salary:         salary,
 				SalaryCurrency: salaryCurrency,
